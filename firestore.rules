@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function member(uid) { return request.auth != null && request.auth.uid == uid && request.auth.token.operator == true; }
+  match /tenants/{uid}/{collection}/{id} {
+   allow read: if member(uid) && collection in ['accounts','contentSources','posts','agentRuns','settings'];
+   allow write: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

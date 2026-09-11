@@ -1,0 +1,24 @@
+name: Threads queue worker
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: threads-queue
+  cancel-in-progress: false
+jobs:
+  worker:
+    if: vars.SCHEDULER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/worker.mjs
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          SCHEDULER_KEY: ${{ secrets.SCHEDULER_KEY }}

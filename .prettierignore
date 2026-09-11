@@ -1,0 +1,7 @@
+node_modules
+.next
+out
+functions/lib
+package-lock.json
+functions/package-lock.json
+docs/MASTER_SPEC.md
