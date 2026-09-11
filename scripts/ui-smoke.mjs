@@ -8,8 +8,11 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 1000 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("http://127.0.0.1:3100", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "연결 전 화면 예시 보기" }).click();
+    await page.goto(process.env.UI_BASE_URL || "http://127.0.0.1:3100", {
+      waitUntil: "networkidle",
+    });
+    if (await page.getByRole("heading", { name: "운영실에 로그인" }).count())
+      throw new Error("Login gate is visible");
     await page
       .getByRole("heading", { name: "운영 현황", exact: true })
       .waitFor();
@@ -47,16 +50,19 @@ try {
       fullPage: true,
     });
     await page.getByRole("button", { name: "닫기", exact: true }).click();
-    const exit =
-      width <= 650
-        ? page
-            .locator("header")
-            .getByRole("button", { name: "로그인 화면으로" })
-        : page.getByRole("button", { name: "로그인 화면으로" }).first();
-    await exit.click();
-    await page.getByRole("heading", { name: "운영실에 로그인" }).waitFor();
+    await page.reload({ waitUntil: "networkidle" });
+    await page
+      .getByRole("heading", { name: "운영 현황", exact: true })
+      .waitFor();
     if (errors.length) throw new Error(errors.join("\n"));
-    results.push({ width, routes: 6, dialog: true, exit: true, errors: 0 });
+    results.push({
+      width,
+      routes: 6,
+      dialog: true,
+      directEntry: true,
+      reload: true,
+      errors: 0,
+    });
     await page.close();
   }
 } finally {

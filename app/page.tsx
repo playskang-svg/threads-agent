@@ -124,7 +124,7 @@ const demoPosts: Post[] = [
 export default function Page() {
   const [user, setUser] = useState<User | null>(null),
     [ready, setReady] = useState(false),
-    [demo, setDemo] = useState(false),
+    [demo, setDemo] = useState(true),
     [tab, setTab] = useState("운영 현황"),
     [accounts, setAccounts] = useState<Account[]>([]),
     [sources, setSources] = useState<Row[]>([]),
@@ -146,6 +146,7 @@ export default function Page() {
     }
     return onAuthStateChanged(s.auth, (u) => {
       setUser(u);
+      setDemo(!u);
       setReady(true);
     });
   }, []);
@@ -531,10 +532,12 @@ export default function Page() {
             <br />
             예약된 글만 자동 발행됩니다.
           </small>
-          <button onClick={leaveWorkspace}>
-            <LogOut size={16} />
-            {demo ? "로그인 화면으로" : "로그아웃"}
-          </button>
+          {services() && (
+            <button onClick={leaveWorkspace}>
+              <LogOut size={16} />
+              {demo ? "운영자 로그인" : "로그아웃"}
+            </button>
+          )}
         </div>
       </aside>
       <main className="main">
@@ -546,13 +549,15 @@ export default function Page() {
             <i className={demo ? "offline" : ""} />
             {demo ? "예시 데이터" : "실시간 연결"}
           </span>
-          <button
-            className="mobile-signout"
-            onClick={leaveWorkspace}
-            aria-label={demo ? "로그인 화면으로" : "로그아웃"}
-          >
-            <LogOut size={16} />
-          </button>
+          {services() && (
+            <button
+              className="mobile-signout"
+              onClick={leaveWorkspace}
+              aria-label={demo ? "운영자 로그인" : "로그아웃"}
+            >
+              <LogOut size={16} />
+            </button>
+          )}
         </header>
         {demo && (
           <div className="demo-banner">
