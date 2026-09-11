@@ -11,8 +11,8 @@ try {
     await page.goto(process.env.UI_BASE_URL || "http://127.0.0.1:3100", {
       waitUntil: "networkidle",
     });
-    if (await page.getByRole("heading", { name: "운영실에 로그인" }).count())
-      throw new Error("Login gate is visible");
+    if (await page.getByText("운영실에 로그인").count())
+      throw new Error("Login screen content remains in the page");
     await page
       .getByRole("heading", { name: "운영 현황", exact: true })
       .waitFor();
