@@ -1002,3 +1002,15 @@ footer span {
 .recent-runs {
   margin-top: 28px;
 }
+
+.mobile-signout {
+  display: none;
+}
+@media (max-width: 650px) {
+  .mobile-signout {
+    display: inline-flex;
+    border: 0;
+    padding: 7px;
+    background: transparent;
+  }
+}

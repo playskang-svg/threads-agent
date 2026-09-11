@@ -244,6 +244,21 @@ export default function Page() {
       setBusy(false);
     }
   }
+  function leaveWorkspace() {
+    if (demo) {
+      setDemo(false);
+      setNotice("");
+      return;
+    }
+    run(async () => {
+      await signOut(services()!.auth);
+      setAccounts([]);
+      setPosts([]);
+      setSources([]);
+      setRuns([]);
+      setSettings([]);
+    });
+  }
   function open(kind: string, row: Row | null = null) {
     setEditing(row);
     setModal(kind);
@@ -516,19 +531,7 @@ export default function Page() {
             <br />
             예약된 글만 자동 발행됩니다.
           </small>
-          <button
-            onClick={() => {
-              if (demo) setDemo(false);
-              else
-                run(async () => {
-                  await signOut(services()!.auth);
-                  setAccounts([]);
-                  setPosts([]);
-                  setSources([]);
-                  setRuns([]);
-                });
-            }}
-          >
+          <button onClick={leaveWorkspace}>
             <LogOut size={16} />
             {demo ? "로그인 화면으로" : "로그아웃"}
           </button>
@@ -543,6 +546,13 @@ export default function Page() {
             <i className={demo ? "offline" : ""} />
             {demo ? "예시 데이터" : "실시간 연결"}
           </span>
+          <button
+            className="mobile-signout"
+            onClick={leaveWorkspace}
+            aria-label={demo ? "로그인 화면으로" : "로그아웃"}
+          >
+            <LogOut size={16} />
+          </button>
         </header>
         {demo && (
           <div className="demo-banner">
