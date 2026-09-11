@@ -47,8 +47,16 @@ try {
       fullPage: true,
     });
     await page.getByRole("button", { name: "닫기", exact: true }).click();
+    const exit =
+      width <= 650
+        ? page
+            .locator("header")
+            .getByRole("button", { name: "로그인 화면으로" })
+        : page.getByRole("button", { name: "로그인 화면으로" }).first();
+    await exit.click();
+    await page.getByRole("heading", { name: "운영실에 로그인" }).waitFor();
     if (errors.length) throw new Error(errors.join("\n"));
-    results.push({ width, routes: 6, dialog: true, errors: 0 });
+    results.push({ width, routes: 6, dialog: true, exit: true, errors: 0 });
     await page.close();
   }
 } finally {
