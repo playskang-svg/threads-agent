@@ -1,11 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut,
-  type User,
-} from "firebase/auth";
+import { onAuthStateChanged, type User } from "firebase/auth";
 import {
   collection,
   onSnapshot,
@@ -20,7 +15,6 @@ import {
   Radio,
   Plus,
   ArrowUpRight,
-  LogOut,
   RefreshCw,
   Link2,
   Settings,
@@ -123,7 +117,6 @@ const demoPosts: Post[] = [
 ];
 export default function Page() {
   const [user, setUser] = useState<User | null>(null),
-    [ready, setReady] = useState(false),
     [demo, setDemo] = useState(true),
     [tab, setTab] = useState("운영 현황"),
     [accounts, setAccounts] = useState<Account[]>([]),
@@ -140,14 +133,10 @@ export default function Page() {
     [error, setError] = useState("");
   useEffect(() => {
     const s = services();
-    if (!s) {
-      setReady(true);
-      return;
-    }
+    if (!s) return;
     return onAuthStateChanged(s.auth, (u) => {
       setUser(u);
       setDemo(!u);
-      setReady(true);
     });
   }, []);
   useEffect(() => {
@@ -244,21 +233,6 @@ export default function Page() {
     } finally {
       setBusy(false);
     }
-  }
-  function leaveWorkspace() {
-    if (demo) {
-      setDemo(false);
-      setNotice("");
-      return;
-    }
-    run(async () => {
-      await signOut(services()!.auth);
-      setAccounts([]);
-      setPosts([]);
-      setSources([]);
-      setRuns([]);
-      setSettings([]);
-    });
   }
   function open(kind: string, row: Row | null = null) {
     setEditing(row);
@@ -396,104 +370,6 @@ export default function Page() {
       </div>
     );
   }
-  if (!ready)
-    return <main className="loading">운영실을 준비하고 있습니다.</main>;
-  if (!user && !demo)
-    return (
-      <main className="login">
-        <section className="login-intro">
-          <div className="wordmark">
-            @ <span>threads desk</span>
-          </div>
-          <div>
-            <span className="eyebrow">나만의 콘텐츠 운영실</span>
-            <h1>
-              아이디어에서
-              <br />
-              다음 게시물까지.
-            </h1>
-            <p>
-              여러 계정의 콘텐츠를 준비하고,
-              <br />
-              검수한 글을 원하는 시간에 발행하세요.
-            </p>
-          </div>
-          <div className="flow">
-            <span>아이디어</span>
-            <i />
-            <span>초안</span>
-            <i />
-            <span>검수</span>
-            <i />
-            <span>발행</span>
-          </div>
-        </section>
-        <section className="login-form">
-          <span className="eyebrow">WORKSPACE ACCESS</span>
-          <h2>운영실에 로그인</h2>
-          <p>승인된 운영자 계정으로 시작하세요.</p>
-          {!services() && (
-            <div className="alert">
-              Firebase 프로젝트 연결을 준비 중입니다. 아래에서 화면 예시를
-              확인할 수 있습니다.
-            </div>
-          )}
-          <form
-            onSubmit={(e) => {
-              const f = form(e);
-              run(async () => {
-                const s = services();
-                if (!s) throw new Error("Firebase 프로젝트 연결이 필요합니다.");
-                await signInWithEmailAndPassword(
-                  s.auth,
-                  String(f.get("email")),
-                  String(f.get("password")),
-                );
-              }, "로그인했습니다.");
-            }}
-          >
-            <label>
-              이메일
-              <input
-                name="email"
-                type="email"
-                autoComplete="username"
-                required
-                placeholder="name@example.com"
-              />
-            </label>
-            <label>
-              비밀번호
-              <input
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                minLength={8}
-              />
-            </label>
-            {error && (
-              <div role="alert" className="alert error">
-                {error}
-              </div>
-            )}
-            <button className="primary" disabled={busy || !services()}>
-              {busy ? "로그인 중…" : "로그인"}
-            </button>
-          </form>
-          <button
-            className="text-button"
-            onClick={() => {
-              setDemo(true);
-              setError("");
-            }}
-          >
-            연결 전 화면 예시 보기 <ArrowUpRight size={15} />
-          </button>
-          <small>초안은 승인 후에만 예약·발행됩니다.</small>
-        </section>
-      </main>
-    );
   return (
     <div className="workspace">
       <aside className="sidebar">
@@ -532,12 +408,6 @@ export default function Page() {
             <br />
             예약된 글만 자동 발행됩니다.
           </small>
-          {services() && (
-            <button onClick={leaveWorkspace}>
-              <LogOut size={16} />
-              {demo ? "운영자 로그인" : "로그아웃"}
-            </button>
-          )}
         </div>
       </aside>
       <main className="main">
@@ -549,15 +419,6 @@ export default function Page() {
             <i className={demo ? "offline" : ""} />
             {demo ? "예시 데이터" : "실시간 연결"}
           </span>
-          {services() && (
-            <button
-              className="mobile-signout"
-              onClick={leaveWorkspace}
-              aria-label={demo ? "운영자 로그인" : "로그아웃"}
-            >
-              <LogOut size={16} />
-            </button>
-          )}
         </header>
         {demo && (
           <div className="demo-banner">
