@@ -3,14 +3,16 @@
     "width": 1440,
     "routes": 6,
     "dialog": true,
-    "exit": true,
+    "directEntry": true,
+    "reload": true,
     "errors": 0
   },
   {
     "width": 390,
     "routes": 6,
     "dialog": true,
-    "exit": true,
+    "directEntry": true,
+    "reload": true,
     "errors": 0
   }
 ]

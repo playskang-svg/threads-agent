@@ -2,7 +2,9 @@
 
 Firebase 기반 Threads 다계정 운영실. Next.js 대시보드에서 콘텐츠 소스를 등록하고 AI 초안을 검수한 다음 예약 발행한다.
 
-**현재 상태:** 로컬 구현과 에뮬레이터 검증 완료. Firebase 배포 대상 선택, 운영자 계정, AI 키/모델, Threads 토큰이 준비되면 실계정 검증을 진행할 수 있다. 실제 공개 게시 및 배포 완료 상태가 아니다.
+**대시보드 주소:** https://threads-desk-adbles.web.app/ — 로그인 없이 바로 열립니다. 별도 도메인을 연결하지 않습니다. 현재 공개 화면은 예시 데이터이며, 실제 로그인·AI 생성·Threads 발행에는 서버와 API 키 연결이 남아 있습니다.
+
+화면만 배포할 때는 `firebase deploy --only hosting --config firebase.dashboard.json --project threads-desk-adbles`를 사용합니다. 전체 서버 배포 설정은 `firebase.json`에 분리되어 있습니다.
 
 - 소스: `/Users/sgk/dev/threads-agent`
 - 원본 명세: [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md)
@@ -21,7 +23,7 @@ npm run check
 npm run dev
 ```
 
-http://localhost:3100 에서 로그인 화면 또는 명시적으로 분리된 예시 화면을 볼 수 있다. Firebase 설정이 없으면 실제 로그인은 비활성화된다.
+http://localhost:3100 에서 대시보드가 바로 열린다. Firebase 설정이 없으면 예시 데이터가 표시되며 실제 쓰기 작업은 차단된다.
 
 ```bash
 PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH" firebase emulators:exec --project demo-threads-agent --only firestore 'npm test'
